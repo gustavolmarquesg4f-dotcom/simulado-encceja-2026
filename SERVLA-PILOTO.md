@@ -1,0 +1,3 @@
+# Piloto Servla — Simulado ENCCEJA
+
+Branch isolada de migração. Dockerfile.servla publica exclusivamente index.html (Simulado ENCCEJA), com nginx sem privilégios, porta interna 8080. Não utiliza banco, tokens, volumes, ou mounts do host. Não publica EnglishOS nem os outros projetos do repositório. Não alterar main, GitHub Pages, Vercel ou DNS vigente. Usar ambiente de homologação, HTTPS antes de uso público, desabilitar autodeploy inicialmente, verificar a página, navegação, questões, correção e persistência local no navegador. Dados localStorage permanecem vinculados à origem; não apagar a origem antiga. Validar imagem e healthcheck antes de aceitar.
