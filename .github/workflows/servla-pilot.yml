@@ -1,0 +1,24 @@
+name: Validar piloto Servla ENCCEJA
+on:
+  push:
+    branches: ['migration/servla-encceja-pilot']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Compilar e testar o container isolado
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -f Dockerfile.servla -t encceja-servla:pilot .
+          docker run -d --name encceja-pilot --memory 128m --cpus 0.5 -p 127.0.0.1:18080:8080 encceja-servla:pilot
+          trap 'docker rm -f encceja-pilot >/dev/null 2>&1 || true' EXIT
+          curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:18080/ -o /tmp/pilot.html
+          grep -q 'Simulado Encceja 2026' /tmp/pilot.html
+          cmp index.html /tmp/pilot.html
+          test "$(docker exec encceja-pilot id -u)" != 0
+          echo 'Smoke test OK: pagina identica ao original, container sem root.'
