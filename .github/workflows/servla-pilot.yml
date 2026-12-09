@@ -17,7 +17,7 @@ jobs:
           docker build -f Dockerfile.servla -t encceja-servla:pilot .
           docker run -d --name encceja-pilot --memory 128m --cpus 0.5 -p 127.0.0.1:18080:8080 encceja-servla:pilot
           trap 'docker rm -f encceja-pilot >/dev/null 2>&1 || true' EXIT
-          curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:18080/ -o /tmp/pilot.html
+          curl --retry 15 --retry-delay 1 --retry-all-errors --connect-timeout 2 --max-time 5 -fsS http://127.0.0.1:18080/ -o /tmp/pilot.html || { docker logs encceja-pilot; exit 1; }
           grep -q 'Simulado Encceja 2026' /tmp/pilot.html
           cmp index.html /tmp/pilot.html
           test "$(docker exec encceja-pilot id -u)" != 0
