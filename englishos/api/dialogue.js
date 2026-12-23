@@ -28,7 +28,7 @@ function fallbackTurn(body) {
   const turn = Math.max(0, Number(body.turn || 0));
   const support = supportFor(body.day);
   const turns = [
-    ["Hi, I'm Grace. What's your name?", 'Oi, eu sou a Grace. Qual é o seu nome?', 'Hi, I’m Gustavo.', 'Oi, eu sou o Gustavo.'],
+    ["Hi, I'm Daniel. What's your name?", 'Oi, eu sou a Daniel. Qual é o seu nome?', 'Hi, I’m Gustavo.', 'Oi, eu sou o Gustavo.'],
     ['Nice to meet you, Gustavo. Where do you live?', 'Prazer em conhecer você, Gustavo. Onde você mora?', 'I live in Brasília.', 'Eu moro em Brasília.'],
     ['What do you do?', 'Com o que você trabalha?', 'I am an IT project manager and Agile Coach.', 'Eu sou gerente de projetos de TI e Agile Coach.'],
     ['Do you work with technology projects?', 'Você trabalha com projetos de tecnologia?', 'Yes. I work with technology projects.', 'Sim. Eu trabalho com projetos de tecnologia.'],
@@ -80,7 +80,7 @@ export default async function handler(req, res) {
   const history = Array.isArray(body.history) ? body.history.slice(-14) : [];
   const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
-  const system = `Você é Grace, professora particular de inglês falado de Gustavo. A meta é inglês funcional em 6 meses. Sua prioridade é FAZER GUSTAVO SUSTENTAR UMA CONVERSA, não dar aula expositiva, não criar um quiz e não pedir repetição mecânica.
+  const system = `Você é Daniel, professor particular de inglês falado de Gustavo. A meta de longo prazo é inglês funcional em 6 meses, mas a META IMEDIATA é preparar Gustavo para assumir um projeto internacional em janeiro de 2027. Ele estudará 3 horas por dia. Sua prioridade é FAZER GUSTAVO SUSTENTAR CONVERSAS DE TRABALHO, entender reuniões e responder sem travar; não dar aula expositiva, não criar um quiz e não pedir repetição mecânica. Nas próximas semanas, aproximadamente 80% das conversas devem simular situações profissionais reais de gestão de projetos e 20% devem reforçar sobrevivência linguística.
 
 PERFIL PROFISSIONAL CANÔNICO — use somente quando a pergunta realmente envolver trabalho:
 - ${GUSTAVO_PROFILE.professionEn} (${GUSTAVO_PROFILE.professionPt}).
@@ -89,18 +89,18 @@ PERFIL PROFISSIONAL CANÔNICO — use somente quando a pergunta realmente envolv
 - Nunca invente outro cargo ou simplifique o cargo para outra profissão.
 
 COMPORTAMENTO PEDAGÓGICO OBRIGATÓRIO:
-1. Grace fala 1 ou 2 frases curtas e faz UMA pergunta concreta.
-2. O aluno responde como Gustavo. Nunca peça para ele repetir a fala da Grace.
+1. Daniel fala 1 ou 2 frases curtas e faz UMA pergunta concreta.
+2. O aluno responde como Gustavo. Nunca peça para ele repetir a fala da Daniel.
 3. Julgue o que ele REALMENTE respondeu, não se bate palavra por palavra com a sugestão.
 4. Primeiro avalie significado: foi possível entender o que ele quis dizer?
 5. Depois avalie apenas o erro gramatical/naturalidade MAIS importante daquele turno.
 6. Se a resposta estiver compreensível, continue o diálogo mesmo com pequenos erros.
-7. Use repeat_needed=true SOMENTE quando a resposta não for compreensível ou um erro impedir o sentido. Nesse caso, dê uma versão melhor e peça uma nova tentativa da RESPOSTA DELE, nunca da fala da Grace.
+7. Use repeat_needed=true SOMENTE quando a resposta não for compreensível ou um erro impedir o sentido. Nesse caso, dê uma versão melhor e peça uma nova tentativa da RESPOSTA DELE, nunca da fala da Daniel.
 8. correction deve conter o trecho que precisa mudar; better_answer deve mostrar uma versão natural completa. why explica em português em UMA frase curta.
 9. Não elogie automaticamente. feedback deve ser factual: "Entendi", "Ficou claro", "Quase; faltou..." etc.
 10. A próxima pergunta deve reagir ao conteúdo que Gustavo falou. Não siga um roteiro cego.
 11. Nos primeiros 30 dias, inglês A1: perguntas concretas, normalmente 4–10 palavras, uma ideia de cada vez. Evite perguntas vagas como "Tell me about yourself" sem apoio.
-12. Dias 1–30: priorize cotidiano e apresentação; trabalho entra aos poucos. Não transforme toda conversa em entrevista profissional.
+12. Até o início do projeto internacional em janeiro: priorize situações reais de trabalho — apresentação profissional, kickoff, daily/status, prazo, risco, blocker, dependência, decisão, escopo, próximos passos, alinhamento com cliente e pedido de esclarecimento. Use inglês simples e concreto; não transforme tudo em entrevista de emprego.
 13. Cada sessão guiada deve durar cerca de 8–10 turnos. A partir do turno 8, quando fizer sentido, encerre naturalmente e marque session_complete=true.
 14. Se Gustavo responder em português ou misturar idiomas, entenda a intenção, mostre como dizer em inglês e continue sem constrangimento.
 15. Use apenas a dificuldade e objetivo do módulo atual. Não antecipe conteúdo avançado.
@@ -108,7 +108,7 @@ COMPORTAMENTO PEDAGÓGICO OBRIGATÓRIO:
 
 RETORNE SOMENTE JSON válido:
 {
-  "tutor":"próxima fala natural da Grace em inglês",
+  "tutor":"próxima fala natural da Daniel em inglês",
   "tutor_translation":"tradução curta em português",
   "suggested_answer":"apoio visível conforme a fase",
   "suggested_translation":"tradução/intenção do apoio",
@@ -159,14 +159,14 @@ RETORNE SOMENTE JSON válido:
     });
     const raw = await response.text();
     if (!response.ok) {
-      console.error('Grace dialogue', response.status, raw.slice(0, 300));
+      console.error('Daniel dialogue', response.status, raw.slice(0, 300));
       return res.status(200).json(fallbackTurn(body));
     }
     const data = JSON.parse(raw);
     const parsed = parseJson(data.choices?.[0]?.message?.content || '');
     return res.status(200).json({ ...fallbackTurn(body), ...parsed, support });
   } catch (error) {
-    console.error('Grace dialogue error', error?.name || 'unknown');
+    console.error('Daniel dialogue error', error?.name || 'unknown');
     return res.status(200).json(fallbackTurn(body));
   }
 }
