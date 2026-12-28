@@ -101,3 +101,5 @@ main.workspace .hero{background:linear-gradient(90deg,#101a2df0,#101a2d7a),url(l
 
 @media(min-width:761px){.mini-nav{display:none!important}}
 @supports(padding:max(0px)){.sidebar{padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}}
+
+#routine{scroll-margin-top:84px}.lesson-cover{flex:none}@media(hover:none){#moduleList{scroll-padding-inline:2px}.snav a,.mini-nav a,.shelf-nav button{touch-action:manipulation}}@media(orientation:landscape) and (max-height:850px){.startcard{min-height:320px}}
