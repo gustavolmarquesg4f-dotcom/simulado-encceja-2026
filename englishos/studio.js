@@ -1,0 +1,18 @@
+(()=>{'use strict';
+const durations={"01":187,"02":60,"03":64,"04":68,"05":63,"06":64,"07":66,"08":71,"09":67,"10":63,"11":63,"12":66,"night-01":900,"night-02":900}, seen=new WeakMap();
+const fmt=s=>{let n=Math.max(0,Math.floor(Number(s)||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
+function estimate(a){let path=(a.getAttribute("src")||a.currentSrc||"").split("/").pop()||"", key=path.split(".")[0];return Number.isFinite(a.duration)&&a.duration>0?a.duration:(durations[key]||0);}
+function enhance(a){if(seen.has(a))return;if(!a.hasAttribute("controls"))return;const ui=document.createElement("div");ui.className="studio-player";ui.innerHTML='<button class="play-main" type="button" aria-label="Reproduzir áudio" title="Reproduzir áudio"></button><div class="play-body"><div class="play-top"><strong>Reprodução</strong><span class="play-times">0:00 / 0:00</span></div><input type="range" aria-label="Posição do áudio" min="0" max="100" value="0" step="0.1" disabled><p class="sound-status" aria-live="polite">Pronto para ouvir</p></div>';a.after(ui);
+const b=ui.querySelector("button"),r=ui.querySelector("input"),t=ui.querySelector(".play-times"),status=ui.querySelector(".sound-status");let lastStatus="", fallback=false;
+function message(s){if(s!==lastStatus){status.textContent=s;lastStatus=s}}
+function refresh(){if(!a.isConnected)return;const dur=estimate(a),pos=Number.isFinite(a.currentTime)?a.currentTime:0, pct=dur?Math.min(100,Math.max(0,pos/dur*100)):0;
+t.textContent=fmt(pos)+" / "+fmt(dur);r.value=String(pct);r.style.setProperty("--played",pct+"%");r.disabled=!(Number.isFinite(a.duration)&&a.duration>0);const playing=!a.paused&&!a.ended;b.classList.toggle("is-playing",playing);b.setAttribute("aria-label",playing?"Pausar áudio":"Reproduzir áudio");b.title=playing?"Pausar áudio":"Reproduzir áudio";if(a.error)message("Não foi possível carregar. Use o link para baixar o MP3.");else if(a.ended)message("Áudio concluído");else if(playing)message(a.readyState<2?"Carregando áudio…":"Em reprodução");else if(pos>0)message("Pausado");else message("Pronto para ouvir");const hidden=fallback||a.classList.contains("empty")||a.hidden||!a.getAttribute("src");ui.classList.toggle("studio-hidden",hidden)}
+b.onclick=()=>{if(!a.paused&&!a.ended){a.pause();return}if(a.ended)a.currentTime=0;try{let p=a.play();if(p?.catch)p.catch(()=>{message("Não foi possível iniciar. Tente novamente ou baixe o MP3.");fallback=true;a.controls=true;a.classList.remove("studio-enhanced");ui.classList.add("studio-hidden")})}catch(e){message("Não foi possível iniciar. Use o leitor do navegador.");fallback=true;a.classList.remove("studio-enhanced");ui.classList.add("studio-hidden")}};
+r.oninput=()=>{if(Number.isFinite(a.duration)&&a.duration>0){a.currentTime=Number(r.value)/100*a.duration;refresh()}};
+a.addEventListener("play",()=>{document.querySelectorAll("audio").forEach(other=>{if(other!==a&&!other.paused)other.pause()});refresh()});
+["loadedmetadata","durationchange","timeupdate","pause","ended","error","emptied","waiting","canplay","playing","seeked"].forEach(e=>a.addEventListener(e,refresh));
+new MutationObserver(()=>refresh()).observe(a,{attributes:true,attributeFilter:["src","class","hidden"]});seen.set(a,ui);a.classList.add("studio-enhanced");refresh();
+}
+function scan(root){if(root.nodeType!==1&&root.nodeType!==9)return;if(root.nodeType===1&&root.matches("audio"))enhance(root);root.querySelectorAll?.("audio").forEach(enhance)}
+scan(document);new MutationObserver(records=>{for(const rec of records)for(const node of rec.addedNodes)scan(node)}).observe(document.body,{childList:true,subtree:true});
+})();
